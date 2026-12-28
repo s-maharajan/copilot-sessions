@@ -37,7 +37,7 @@ class HookTest(StoreTest):
         self.assertEqual(code, 0)
         self.assertIn("No hook is configured", out)
         self.assertIn("hooks", out)
-        self.assertIn(os.environ["COPILOT_HOME"], out)
+        self.assertIn(os.environ["COPILOT_HOME"], "".join(out.split()))  # a long path wraps
 
     def test_both_declaration_shapes_are_read(self):
         """A flat list, and commands grouped under a matcher — both are real."""
@@ -198,7 +198,7 @@ class McpTest(StoreTest):
         code, out = self._run("mcp")
         self.assertEqual(code, 0)
         self.assertIn("No MCP server is configured", out)
-        self.assertIn(os.environ["COPILOT_HOME"], out)
+        self.assertIn(os.environ["COPILOT_HOME"], "".join(out.split()))  # a long path wraps
 
     def test_local_and_remote_are_told_apart(self):
         """Whether the conversation leaves the machine is the whole point."""
@@ -505,8 +505,8 @@ class InstructionsTest(StoreTest):
         code, out = self._run("instructions")
         self.assertEqual(code, 0)
         self.assertIn("None found", out)
-        self.assertIn("AGENTS.md", out)
-        self.assertIn(os.environ["COPILOT_HOME"], out)
+        home = Path(os.environ["COPILOT_HOME"]).name  # the start of a long path is cut
+        self.assertIn(f"/{home}/AGENTS.md", out)
 
     def test_a_file_is_listed_with_its_scope_and_size(self):
         (self.project / "AGENTS.md").write_text("# Rules\nRun the tests.\n")
